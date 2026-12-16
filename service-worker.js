@@ -3,12 +3,12 @@
 // O conteudo da agenda em si (dentro do iframe) sempre vem direto do
 // Google Apps Script, nunca fica em cache aqui.
 
-const CACHE_NAME = "academia-shell-v1";
+const CACHE_NAME = "academia-shell-v2";
 const SHELL_FILES = [
   "./index.html",
   "./manifest.json",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
+  "./icon-192.png",
+  "./icon-512.png",
 ];
 
 self.addEventListener("install", (event) => {
