@@ -111,15 +111,6 @@
 
   if (!navigator.onLine) {
     offlineEl.classList.add('show');
-  } else {
-    // Se o app ja esta instalado (aberto pelo icone da tela de inicio), pula
-    // rapido. Se esta sendo visto no navegador normal, espera mais tempo para
-    // o Chrome/Safari ter chance de oferecer "Instalar aplicativo" antes de
-    // a gente sair desta pagina.
-    var isStandalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      window.navigator.standalone === true;
-    redirectTimer = setTimeout(goToApp, isStandalone ? 400 : 4000);
   }
 
   if ('serviceWorker' in navigator) {
