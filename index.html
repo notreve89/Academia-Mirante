@@ -38,6 +38,16 @@
   #boot img { width: 96px; height: 96px; border-radius: 20px; }
   #boot .title { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
   #boot .sub { font-size: 13px; opacity: .55; }
+  #boot .enter {
+    margin-top: 10px;
+    background: #4A3B2C;
+    color: #F5EFE6;
+    border: 0;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: -apple-system, system-ui, sans-serif;
+  }
 
   #offline {
     position: fixed;
@@ -67,11 +77,13 @@
 </head>
 <body>
 
-  <!-- tela rapida mostrada so por um instante antes de ir direto pra agenda -->
+  <!-- tela mostrada por alguns segundos antes de ir pra agenda, para dar tempo
+       do navegador reconhecer o app como instalavel antes de sair desta pagina -->
   <div id="boot">
     <img src="icon-192.png" alt="" />
     <div class="title">Academia · Mirante Granbery</div>
-    <div class="sub">Abrindo a agenda...</div>
+    <div class="sub" id="bootMsg">Abrindo a agenda...</div>
+    <button class="enter" id="enterBtn" onclick="goToApp()">Entrar agora</button>
   </div>
 
   <div id="offline">
@@ -87,13 +99,27 @@
   var APP_URL = "https://script.google.com/macros/s/AKfycbzCYJENT84oIRcZuIVhBWa3AwU9w1fhngTkk9mKwvIduXcsfIAhs1t9J4SHl96zfoQJ/exec";
 
   var offlineEl = document.getElementById('offline');
+  var redirectTimer = null;
+  var navigated = false;
+
+  function goToApp() {
+    if (navigated) return;
+    navigated = true;
+    if (redirectTimer) clearTimeout(redirectTimer);
+    location.replace(APP_URL);
+  }
 
   if (!navigator.onLine) {
     offlineEl.classList.add('show');
   } else {
-    setTimeout(function () {
-      location.replace(APP_URL);
-    }, 400);
+    // Se o app ja esta instalado (aberto pelo icone da tela de inicio), pula
+    // rapido. Se esta sendo visto no navegador normal, espera mais tempo para
+    // o Chrome/Safari ter chance de oferecer "Instalar aplicativo" antes de
+    // a gente sair desta pagina.
+    var isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+    redirectTimer = setTimeout(goToApp, isStandalone ? 400 : 4000);
   }
 
   if ('serviceWorker' in navigator) {
@@ -104,4 +130,5 @@
 </script>
 </body>
 </html>
+
 
