@@ -23,17 +23,6 @@
     background: #F5EFE6;
     overscroll-behavior: none;
   }
-  #app-frame {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-    box-sizing: border-box;
-    background: #F5EFE6;
-  }
   #boot {
     position: fixed;
     inset: 0;
@@ -45,11 +34,10 @@
     background: #F5EFE6;
     font-family: Georgia, 'Times New Roman', serif;
     color: #4A3B2C;
-    transition: opacity .25s ease;
   }
-  #boot img { width: 72px; height: 72px; }
+  #boot img { width: 96px; height: 96px; border-radius: 20px; }
   #boot .title { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
-  #boot.hide { opacity: 0; pointer-events: none; }
+  #boot .sub { font-size: 13px; opacity: .55; }
 
   #offline {
     position: fixed;
@@ -79,49 +67,34 @@
 </head>
 <body>
 
-  <!-- tela rapida enquanto o iframe carrega a agenda de verdade -->
+  <!-- tela rapida mostrada so por um instante antes de ir direto pra agenda -->
   <div id="boot">
     <img src="icon-192.png" alt="" />
     <div class="title">Academia · Mirante Granbery</div>
+    <div class="sub">Abrindo a agenda...</div>
   </div>
 
   <div id="offline">
-    <img src="icon-192.png" alt="" width="56" height="56" />
+    <img src="icon-192.png" alt="" width="56" height="56" style="border-radius:14px" />
     <p>Sem conexao no momento.<br>Verifique a internet e tente de novo.</p>
     <button onclick="location.reload()">Tentar novamente</button>
   </div>
 
-  <iframe
-    id="app-frame"
-    src="https://script.google.com/macros/s/AKfycbzCYJENT84oIRcZuIVhBWa3AwU9w1fhngTkk9mKwvIduXcsfIAhs1t9J4SHl96zfoQJ/exec"
-    title="Agenda da academia"
-    allow="clipboard-write"
-  ></iframe>
-
 <script>
-  var frame = document.getElementById('app-frame');
-  var boot = document.getElementById('boot');
+  // URL real da agenda (Google Apps Script). O Google bloqueia essa pagina
+  // quando ela fica dentro de um iframe de outro site, entao em vez de
+  // embutir aqui dentro, a gente so pula direto pra ela.
+  var APP_URL = "https://script.google.com/macros/s/AKfycbzCYJENT84oIRcZuIVhBWa3AwU9w1fhngTkk9mKwvIduXcsfIAhs1t9J4SHl96zfoQJ/exec";
+
   var offlineEl = document.getElementById('offline');
 
-  function hideBoot() {
-    boot.classList.add('hide');
-    setTimeout(function () { boot.style.display = 'none'; }, 300);
+  if (!navigator.onLine) {
+    offlineEl.classList.add('show');
+  } else {
+    setTimeout(function () {
+      location.replace(APP_URL);
+    }, 400);
   }
-
-  frame.addEventListener('load', hideBoot);
-  // salvaguarda: nunca deixa a tela de carregamento presa para sempre
-  setTimeout(hideBoot, 4000);
-
-  function updateOnlineState() {
-    if (!navigator.onLine) {
-      offlineEl.classList.add('show');
-    } else {
-      offlineEl.classList.remove('show');
-    }
-  }
-  window.addEventListener('online', updateOnlineState);
-  window.addEventListener('offline', updateOnlineState);
-  updateOnlineState();
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
